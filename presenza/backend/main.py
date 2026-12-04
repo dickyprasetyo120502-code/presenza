@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, dashboard, employees, face, fingerprint
+from app.api import attendance, auth, dashboard, employees, face, fingerprint, reports
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -33,6 +33,8 @@ app.include_router(employees.router, prefix="/api/v1")
 app.include_router(dashboard.router, prefix="/api/v1")
 app.include_router(face.router, prefix="/api/v1")
 app.include_router(fingerprint.router, prefix="/api/v1")
+app.include_router(attendance.router, prefix="/api/v1")
+app.include_router(reports.router, prefix="/api/v1")
 
 
 @app.get("/health")
