@@ -177,8 +177,9 @@ def update_employee(
 
 
 @router.delete("/{employee_id}", status_code=status.HTTP_204_NO_CONTENT)
-def deactivate_employee(
+def deactivate_or_delete_employee(
     employee_id: int,
+    permanent: bool = Query(default=False),
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles(UserRole.ADMIN, UserRole.HR_MANAGER)),
 ):
@@ -186,15 +187,27 @@ def deactivate_employee(
     if not emp:
         raise HTTPException(status_code=404, detail="Employee not found.")
 
-    emp.status = EmployeeStatus.INACTIVE
-    db.add(
-        AuditLog(
-            user_id=current_user.id,
-            action="EMPLOYEE_DEACTIVATED",
-            resource="employees",
-            detail=f"Deactivated {emp.employee_code}",
+    if permanent:
+        code = emp.employee_code
+        db.delete(emp)
+        db.add(
+            AuditLog(
+                user_id=current_user.id,
+                action="EMPLOYEE_DELETED",
+                resource="employees",
+                detail=f"Permanently deleted {code}",
+            )
         )
-    )
+    else:
+        emp.status = EmployeeStatus.INACTIVE
+        db.add(
+            AuditLog(
+                user_id=current_user.id,
+                action="EMPLOYEE_DEACTIVATED",
+                resource="employees",
+                detail=f"Deactivated {emp.employee_code}",
+            )
+        )
     db.commit()
 
 

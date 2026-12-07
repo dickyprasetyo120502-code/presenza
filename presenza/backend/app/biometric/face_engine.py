@@ -65,7 +65,7 @@ def extract_embedding_and_check_liveness(image: np.ndarray) -> FaceAnalysisResul
             return FaceAnalysisResult(
                 detected=False,
                 liveness_passed=False,
-                liveness_reason="No face detected. Position your face inside the frame.",
+                liveness_reason="Wajah tidak terdeteksi. Posisikan wajah tepat di tengah kotak pemindaian.",
             )
         x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
     else:
@@ -76,13 +76,28 @@ def extract_embedding_and_check_liveness(image: np.ndarray) -> FaceAnalysisResul
 
     face_gray = gray[y : y + h, x : x + w]
 
+    # Brightness check
+    mean_brightness = float(np.mean(face_gray))
+    if mean_brightness < 60.0:
+        return FaceAnalysisResult(
+            detected=True,
+            liveness_passed=False,
+            liveness_reason="Pencahayaan terlalu gelap. Mohon nyalakan lampu atau menghadap ke sumber cahaya.",
+        )
+    if mean_brightness > 220.0:
+        return FaceAnalysisResult(
+            detected=True,
+            liveness_passed=False,
+            liveness_reason="Pencahayaan terlalu silau. Kurangi cahaya berlebih di sekitar wajah.",
+        )
+
     # Liveness check 1: Sharpness / anti-spoof blur check
     laplacian_var = float(cv2.Laplacian(face_gray, cv2.CV_64F).var())
     if laplacian_var < 25.0:
         return FaceAnalysisResult(
             detected=True,
             liveness_passed=False,
-            liveness_reason="Image too blurry or low-contrast. Ensure good lighting.",
+            liveness_reason="Gambar terlalu buram (blur). Diam sejenak dan pastikan lensa kamera bersih.",
         )
 
     # Liveness check 2: Eye detection inside upper face region (when available)
@@ -93,7 +108,7 @@ def extract_embedding_and_check_liveness(image: np.ndarray) -> FaceAnalysisResul
             return FaceAnalysisResult(
                 detected=True,
                 liveness_passed=False,
-                liveness_reason="Liveness check failed: eyes not clearly visible.",
+                liveness_reason="Mata tidak terlihat jelas. Tatap langsung ke kamera dan pastikan tidak tertutup.",
             )
 
     # Extract normalized 256-D embedding from aligned 16x16 equalized face patch
