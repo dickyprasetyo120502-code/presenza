@@ -1,0 +1,194 @@
+{
+  "info": {
+    "name": "PRESENZA — Smart Attendance API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000/api/v1" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Setup Initial Admin",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/setup-admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@presenza.io\",\n  \"password\": \"password123\",\n  \"full_name\": \"Admin Presenza\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@presenza.io\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User (Me)",
+          "request": { "method": "GET", "url": "{{base_url}}/auth/me" }
+        }
+      ]
+    },
+    {
+      "name": "2. Dashboard",
+      "item": [
+        {
+          "name": "Dashboard Stats (Today)",
+          "request": { "method": "GET", "url": "{{base_url}}/dashboard?filter=today" }
+        }
+      ]
+    },
+    {
+      "name": "3. Employees",
+      "item": [
+        {
+          "name": "List Employees",
+          "request": { "method": "GET", "url": "{{base_url}}/employees?page=1&page_size=10" }
+        },
+        {
+          "name": "Create Employee",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_code\": \"EMP-001\",\n  \"full_name\": \"Budi Santoso\",\n  \"email\": \"budi@presenza.io\",\n  \"department_name\": \"Engineering\",\n  \"position\": \"Software Engineer\",\n  \"join_date\": \"2026-12-05\",\n  \"status\": \"ACTIVE\",\n  \"biometric_consent\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Employee",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/employees/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"position\": \"Senior Engineer\",\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Deactivate Employee",
+          "request": { "method": "DELETE", "url": "{{base_url}}/employees/1" }
+        }
+      ]
+    },
+    {
+      "name": "4. Biometric (Admin/HR)",
+      "item": [
+        {
+          "name": "Face Enroll",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/face/enroll",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": 1,\n  \"image_base64\": \"data:image/jpeg;base64,...\",\n  \"consent_confirmed\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Fingerprint Status",
+          "request": { "method": "GET", "url": "{{base_url}}/fingerprint/status" }
+        },
+        {
+          "name": "Fingerprint Enroll",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/fingerprint/enroll",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": 1,\n  \"consent_confirmed\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Public Kiosk (No Login)",
+      "item": [
+        {
+          "name": "Kiosk Face Check-In / Check-Out",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/kiosk/face",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"image_base64\": \"data:image/jpeg;base64,...\",\n  \"action\": \"CHECK_IN\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Kiosk Fingerprint Check-In / Check-Out",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/kiosk/fingerprint",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_code\": \"EMP-001\",\n  \"action\": \"CHECK_IN\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Attendance & Reports",
+      "item": [
+        {
+          "name": "List Attendance Logs",
+          "request": { "method": "GET", "url": "{{base_url}}/attendance?page=1&page_size=15" }
+        },
+        {
+          "name": "Manual Leave / Permission",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/attendance/manual",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_code\": \"EMP-001\",\n  \"attendance_date\": \"2026-12-05\",\n  \"status\": \"PERMISSION\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Report Summary (Daily)",
+          "request": { "method": "GET", "url": "{{base_url}}/reports/summary?period=daily" }
+        },
+        {
+          "name": "Export CSV",
+          "request": { "method": "GET", "url": "{{base_url}}/reports/export/csv?period=daily" }
+        },
+        {
+          "name": "Export Excel",
+          "request": { "method": "GET", "url": "{{base_url}}/reports/export/excel?period=daily" }
+        }
+      ]
+    }
+  ]
+}
