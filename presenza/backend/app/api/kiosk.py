@@ -171,7 +171,7 @@ def kiosk_face_attendance(payload: KioskFaceRequest, db: Session = Depends(get_d
             best_match = tpl
 
     if best_match is None or best_score < SIMILARITY_THRESHOLD:
-        raise HTTPException(status_code=401, detail="Wajah tidak dikenali.")
+        raise HTTPException(status_code=400, detail="Wajah tidak dikenali.")
 
     return _process_attendance(
         db, best_match.employee, AttendanceMethod.FACE, payload.action, f"{best_score:.3f}"
@@ -211,7 +211,7 @@ def kiosk_fingerprint_attendance(
 
     res = _fp_device.verify(capture.template_bytes, tpl.encrypted_template)
     if not res.matched:
-        raise HTTPException(status_code=401, detail=res.message)
+        raise HTTPException(status_code=400, detail=res.message)
 
     return _process_attendance(
         db, emp, AttendanceMethod.FINGERPRINT, payload.action, f"{res.score:.2f}"

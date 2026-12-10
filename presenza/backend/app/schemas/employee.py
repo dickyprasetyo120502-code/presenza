@@ -44,6 +44,7 @@ class EmployeeOut(BaseModel):
     status: EmployeeStatus
     avatar_url: str | None = None
     biometric_consent: bool
+    
 
     model_config = {"from_attributes": True}
 
@@ -53,3 +54,4 @@ class EmployeeListResponse(BaseModel):
     total: int
     page: int
     page_size: int
+    

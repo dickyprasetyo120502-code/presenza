@@ -141,7 +141,7 @@ def verify_fingerprint_attendance(
 
     res = _device.verify(capture.template_bytes, tpl.encrypted_template)
     if not res.matched:
-        raise HTTPException(status_code=401, detail=res.message)
+        raise HTTPException(status_code=400, detail=res.message)
 
     now = now_jakarta()
     today = now.date()

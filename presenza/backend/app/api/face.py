@@ -147,7 +147,7 @@ def verify_face_attendance(
 
     if best_match is None or best_score < SIMILARITY_THRESHOLD:
         raise HTTPException(
-            status_code=401,
+            status_code=400,
             detail=f"Face not recognized (confidence {max(0.0, best_score):.2f}).",
         )
 
